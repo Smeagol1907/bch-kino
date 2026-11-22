@@ -60,6 +60,17 @@ button { cursor: pointer; }
 
 /* ---------- room ---------- */
 .room { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: calc(100vh - 38px); }
+/* Desktop: banner + top bar + room fill exactly one screen, so the chat box
+   stays visible whatever the banner height and when the video picker opens. */
+@media (min-width: 901px) {
+  body:has(> .room) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(> .room) > .blaze, body:has(> .room) > .topbar { flex: none; }
+  body:has(> .room) > .room { flex: 1; min-height: 0; height: auto; }
+  .room > .main, .room > .side { min-height: 0; overflow: hidden; }
+  .room #tipCard { flex: none; overflow-y: auto; max-height: 55%; }
+  #picker { flex: none; }
+  .under { flex: none; }
+}
 .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 .topbar .logo { font-size: 16px; }
 .topbar .logo i { width: 24px; height: 24px; font-size: 14px; border-radius: 7px; }

@@ -11,6 +11,8 @@ const PAUSED_TOL = 0.15; // s
 const GESTURE_MS = 3000;
 const SELF_MS = 600;
 const HOLD_AFTER_MS = 1800;
+const HOLD_COOLDOWN_MS = 15000;
+const HOLD_MAX_GAP = 5;
 
 export class VideoSync {
   constructor(video, { send, now }) {
@@ -23,6 +25,7 @@ export class VideoSync {
     this.nudging = false;
     this.seekLead = 0.15;
     this.holding = false;
+    this.lastHold = 0;
     this.waitTimer = null;
     this.enabled = true;
     this.onStatus = () => {};
@@ -228,11 +231,19 @@ export class VideoSync {
     if (!this.state || this.state.paused) return;
     clearTimeout(this.waitTimer);
     this.waitTimer = setTimeout(() => {
-      // Still buffering: pause the room for everyone until we catch up.
-      if (this.v.readyState < 3 && this.state && !this.state.paused) {
-        this.holding = true;
-        this.send({ t: "state", kind: "hold", paused: true, pos: this.v.currentTime || 0, rate: this.state.rate, at: this.serverNow() });
-      }
+      const st = this.state;
+      if (!st || st.paused || this.v.readyState >= 3) return;
+      // A tab in the background (or a second tab of the same person) must not
+      // stall the whole room, and one slow viewer may pause it at most every 15 s.
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (Date.now() - this.lastHold < HOLD_COOLDOWN_MS) return;
+      // Pause the room where the room is, never where this (late) player is:
+      // a player still stuck at 0:00 used to rewind everyone to the start.
+      const want = this.expected(st);
+      if (Math.abs((this.v.currentTime || 0) - want) > HOLD_MAX_GAP) return;
+      this.lastHold = Date.now();
+      this.holding = true;
+      this.send({ t: "state", kind: "hold", paused: true, pos: Math.max(0, want), rate: st.rate, at: this.serverNow() });
     }, HOLD_AFTER_MS);
   }
 
