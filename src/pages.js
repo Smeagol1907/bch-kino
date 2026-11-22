@@ -62,7 +62,7 @@ export function landingPage(origin) {
       <p class="small" style="margin-top:14px">Takes 5 seconds: open a room in two browser tabs (or send it to a friend), press play in one, and watch the other follow. Works with YouTube, Vimeo, VK Video and Twitch links too.</p>
     </div>
     <div class="mock" aria-hidden="true">
-      <div class="screen">🎬<div class="bubble">⚡ Ayşe tipped 0.001 BCH ✓ verified on chain</div></div>
+      <div class="screen">🎬<div class="bubble">⚡ Emily tipped 0.001 BCH ✓ verified on chain</div></div>
       <div class="row"><span>● 2 watching</span><span>in sync ±0.05 s</span><span>WizardConnect</span></div>
     </div>
   </section>
