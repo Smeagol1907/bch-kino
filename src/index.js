@@ -6,7 +6,8 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { APP_JS, APP_CSS } from "./client_bundle.js";
-import { landingPage, roomPage, deckPage, notFoundPage } from "./pages.js";
+import { landingPage, roomPage, deckPage, notFoundPage, disclaimerPage } from "./pages.js";
+import { handleSource } from "./source.js";
 
 const MAX_MSG = 8192;
 const MAX_SOCKETS = 12;
@@ -84,9 +85,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const source = handleSource(url);
+    if (source) return source;
 
     if (path === "/" || path === "/index.html") return html(landingPage(url.origin));
     if (path === "/deck" || path === "/deck/") return html(deckPage(url.origin));
+    if (path === "/disclaimer" || path === "/disclaimer/") return html(disclaimerPage(url.origin));
     if (path === "/health") return new Response("ok");
 
     if (path === "/app.js") {
@@ -318,6 +322,11 @@ export class Room extends DurableObject {
       case "video": {
         const u = cleanUrl(d.url);
         if (!u) return;
+        // Only the room's host chooses what everyone watches.
+        if ((await this.load()).owner !== a.cid) {
+          this.send(ws, { t: "error", text: "Only the host can change the video." });
+          return;
+        }
         if (!this.allow(a.cid, "video", 8)) {
           this.send(ws, { t: "error", text: "Changing videos too fast, wait a few seconds." });
           return;
@@ -327,6 +336,21 @@ export class Room extends DurableObject {
         room.state = null; // new video starts paused at 0
         await this.save();
         this.broadcast({ t: "video", video: room.video, by: a.cid, name: a.name });
+        return;
+      }
+
+      case "host": {
+        // The host can hand the room over to someone who is in it right now.
+        const room = await this.load();
+        if (room.owner !== a.cid) return;
+        const to = String(d.cid || "").slice(0, 60);
+        const target = this.members().find((m) => m.cid === to);
+        if (!target || to === a.cid) return;
+        room.owner = to;
+        room.payout = ""; // tips should go to the new host's wallet, not the old one
+        await this.save();
+        this.broadcast({ t: "owner", owner: to, name: target.name, by: a.name });
+        this.broadcast({ t: "payout", payout: "", name: a.name });
         return;
       }
 
@@ -411,7 +435,7 @@ export class Room extends DurableObject {
       }
 
       case "react": {
-        const e = ["❤️", "😂", "😮", "🔥", "👏", "😢"].includes(d.e) ? d.e : null;
+        const e = ["❤️", "😂", "😮", "🔥", "👏", "😢", "🍿", "😱"].includes(d.e) ? d.e : null;
         if (!e || !this.allow(a.cid, "react", 12)) return;
         this.broadcast({ t: "react", e, name: a.name });
         return;

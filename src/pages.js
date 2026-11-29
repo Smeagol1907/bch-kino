@@ -38,7 +38,7 @@ export function banner() {
   return `<div class="blaze">
   <b>🔥 BCH BLAZE 2026</b>
   <a href="${esc(CONFIG.presentationUrl)}" target="_blank" rel="noopener">📊 Presentation</a>
-  <a href="${esc(CONFIG.githubUrl)}" target="_blank" rel="noopener">💻 Source code (GitHub)</a>
+  <a href="/source">💻 Source code</a>
   ${ember}
 </div>`;
 }
@@ -93,7 +93,7 @@ export function landingPage(origin) {
   </section>
 
   <div class="foot">
-    Built for <a href="${esc(CONFIG.hackathonUrl)}" target="_blank" rel="noopener">BCH BLAZE 2026</a> · Open source (MIT) · Sample films © Blender Foundation, CC BY 3.0.
+    Built for <a href="${esc(CONFIG.hackathonUrl)}" target="_blank" rel="noopener">BCH BLAZE 2026</a> · Open source (MIT) · <a href="/disclaimer">Disclaimer</a> · Sample films © Blender Foundation, CC BY 3.0.
   </div>
 </div>
 <div id="toast"></div>
@@ -129,6 +129,7 @@ export function roomPage(origin, code) {
       <video id="video" controls playsinline preload="auto"></video>
       <div id="yt" hidden></div>
       <button id="blocked">▶ Click to join playback</button>
+      <div id="waiting" hidden>🎬<span>Waiting for the host to pick a video…</span></div>
     </div>
     <div class="under">
       <span class="title" id="videoTitle">No video yet</span>
@@ -137,7 +138,10 @@ export function roomPage(origin, code) {
       <button class="react" data-react="😮">😮</button>
       <button class="react" data-react="🔥">🔥</button>
       <button class="react" data-react="👏">👏</button>
+      <button class="react" data-react="😢">😢</button>
+      <button class="react" data-react="🍿">🍿</button>
       <button class="btn ghost" id="changeVideo">🎞 Change video</button>
+      <span class="pill hostLock" title="Only the room's host can choose what everyone watches">🔒 Host picks the video</span>
     </div>
     <div id="picker">
       <div class="small">Pick an open movie:</div>
@@ -162,10 +166,16 @@ export function roomPage(origin, code) {
       </div>
     </div>
     <div class="chat">
-      <h4><span>Chat</span><span class="small">messages stay in this room</span></h4>
+      <h4><span>💬 Chat</span><span class="chatTools"><span class="small">messages stay in this room</span><button type="button" id="bigChat" title="Make the chat bigger">⤢ Bigger</button></span></h4>
       <div id="members"></div>
-      <div id="chatList"></div>
-      <form id="chatForm"><input id="chatInput" placeholder="Say something…" maxlength="500" autocomplete="off"><button class="btn">Send</button></form>
+      <div id="chatWrap"><div id="chatList"></div><button type="button" id="newMsgs" hidden>New messages ↓</button></div>
+      <div id="emojiPanel" hidden>
+        <div class="etabs" id="emojiTabs"></div>
+        <input id="emojiSearch" placeholder="Search emoji" autocomplete="off">
+        <div id="emojiGrid"></div>
+      </div>
+      <form id="chatForm"><button type="button" id="emojiBtn" title="Emoji" aria-label="Emoji">😊</button><input id="chatInput" placeholder="Type a message" maxlength="500" autocomplete="off"><button class="btn">Send</button></form>
+      <div class="chatFoot small">By using BCH Kino you accept the <a href="/disclaimer" target="_blank" rel="noopener">disclaimer</a>.</div>
     </div>
   </aside>
 </div>
@@ -175,6 +185,7 @@ export function roomPage(origin, code) {
     <h3>Join watch party <span id="joinCodeLabel">${esc(code)}</span></h3>
     <p class="small">Pick a name so others know who is here. No account needed.</p>
     <form id="joinForm"><input id="nameInput" placeholder="Your name" maxlength="24" autocomplete="off"><button class="btn">Enter room</button></form>
+    <p class="small legal">By entering you accept the <a href="/disclaimer" target="_blank" rel="noopener">disclaimer</a>: you alone are responsible for the videos you watch or share, what you write in chat, and any payment you send or receive. BCH Kino has no part in them.</p>
   </div>
 </div>
 
@@ -190,6 +201,7 @@ export function roomPage(origin, code) {
     <button class="btn wide" id="payWallet">Pay with WizardConnect</button>
     <div class="status" id="tipStatus" data-s="wait">Waiting for payment…</div>
     <p class="small">Scan with any Bitcoin Cash wallet (Paytaca, Selene, Cashonize…). The payment is detected automatically from the chain.</p>
+    <p class="small legal">Tips go straight from your wallet to the host's wallet. BCH Kino never holds funds, is not a party to the payment and cannot reverse or refund it. <a href="/disclaimer" target="_blank" rel="noopener">Disclaimer</a></p>
   </div>
 </div>
 
@@ -225,6 +237,51 @@ export function deckPage(origin) {
     .map((s, i) => `<section class="slide"><span class="num">${i + 1}/${slides.length}</span>${s}</section>`)
     .join("")}</div>`;
   return shell("BCH Kino · Presentation", body);
+}
+
+export function disclaimerPage(origin) {
+  const site = esc(origin.replace(/^https?:\/\//, ""));
+  const body = `
+<div class="wrap legalPage">
+  <div class="nav"><a class="logo" href="/"><i>▶</i> BCH Kino</a><a class="btn ghost" href="/">Back to BCH Kino</a></div>
+  <h1>Disclaimer</h1>
+  <p class="small">Last updated: 28 November 2026 · Applies to ${site} and all of its rooms.</p>
+
+  <div class="card"><h2>In short</h2>
+  <ul>
+    <li><b>Videos:</b> BCH Kino does not host, choose or check any video. Whatever is watched in a room, and whatever is said about it, is the sole responsibility of the people in that room. BCH Kino has nothing to do with it.</li>
+    <li><b>Money:</b> tips go directly from one person's wallet to another's. BCH Kino never touches the money, is not a party to any transfer and cannot reverse, refund or recover a payment.</li>
+    <li>If you do not agree with this disclaimer, please do not use the site.</li>
+  </ul></div>
+
+  <h2>1. What BCH Kino is</h2>
+  <p>BCH Kino is a free, open-source, experimental web app built for the BCH BLAZE 2026 hackathon. It keeps video playback in sync between people in the same room, provides a chat, and lets people send each other Bitcoin Cash tips. It is provided "as is" and "as available", without warranties of any kind, express or implied.</p>
+
+  <h2>2. Videos and conversations</h2>
+  <p>BCH Kino does not host, upload, store, select, review, moderate or recommend any video. Videos are played either from third-party platforms (such as YouTube, Vimeo, VK Video and Twitch) through their official players, or from links that users paste themselves. Only the host of a room decides what is played in it.</p>
+  <p>Users are solely and fully responsible for the videos they choose, play, share or watch, and for everything they write or say in a room. Watching, sharing or discussing illegal content, content that infringes copyright or other rights, or content related to any crime or criminal activity is strictly forbidden.</p>
+  <p>BCH Kino, its developer and its contributors have no connection with, no control over, no knowledge of and no involvement in any video watched or any conversation held in a room, and accept no responsibility or liability for any such content, conversation or activity, or for its consequences. Any criminal or unlawful act committed through the site is the sole responsibility of the person who commits it.</p>
+  <p>If you come across illegal content, leave the room and report it to the platform that hosts the video and to the competent authorities.</p>
+
+  <h2>3. Payments and money transfers</h2>
+  <p>Tips are sent on the Bitcoin Cash network directly from the sender's wallet to the receiver's wallet. BCH Kino never receives, holds, controls, converts or forwards any funds. It is not a party to any transfer and is not a payment service, money transmitter, exchange, bank, broker or custodian.</p>
+  <p>Blockchain payments are final: they cannot be cancelled, reversed or refunded. Users are solely responsible for checking addresses and amounts, for keeping their wallets, keys and devices safe, for the legality of the payments they send or receive, and for any tax or legal obligations that come with them.</p>
+  <p>BCH Kino, its developer and its contributors accept no responsibility or liability for any payment, mistake, loss, theft, fraud, scam or dispute between users, or for the value of any cryptocurrency. A tip is a voluntary gift between users; it does not buy any product, service, content, access or right.</p>
+  <p><b>Never share your seed phrase or private keys with anyone. BCH Kino will never ask for them.</b></p>
+
+  <h2>4. Chat, privacy and data</h2>
+  <p>Names and chat messages are visible to everyone in the same room. Rooms, including their chat history, are deleted automatically 24 hours after the last person leaves. There are no accounts and no tracking cookies. Do not share personal or sensitive information in a room.</p>
+
+  <h2>5. No advice, no affiliation</h2>
+  <p>Nothing on this site is financial, investment, legal or tax advice. BCH Kino is an independent project and is not affiliated with, endorsed by or sponsored by YouTube, Vimeo, VK, Twitch or any Bitcoin Cash organisation. All trademarks belong to their owners.</p>
+
+  <h2>6. Limitation of liability</h2>
+  <p>To the fullest extent permitted by law, BCH Kino, its developer and its contributors are not liable for any direct, indirect, incidental or consequential damage, loss or claim arising from the use of, or the inability to use, the site, including anything related to videos, conversations or payments between users. You use the site at your own risk. By using the site you confirm that you have read and accept this disclaimer.</p>
+
+  <h2>7. Contact</h2>
+  <p>Questions or reports: <a href="${esc(CONFIG.githubUrl)}/issues" target="_blank" rel="noopener">${esc(CONFIG.githubUrl.replace(/^https:\/\//, ""))}/issues</a></p>
+</div>`;
+  return shell("Disclaimer · BCH Kino", body);
 }
 
 export function notFoundPage(origin) {
